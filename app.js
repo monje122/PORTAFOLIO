@@ -220,7 +220,7 @@ const PROJECTS = [
     categoryLabel: 'Plataforma & Bingo',
     description: 'Portal de entretenimiento y bingo en línea diseñado con acceso directo, interfaz limpia y navegación rápida.',
     tags: ['Entretenimiento', 'Bingo Online', 'Web App'],
-    url: 'https://casabingosb.online/',
+    url: 'https://casabingos.bonline/',
     accent: '#c084fc',
     accent2: '#38bdf8',
     icon: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -350,7 +350,7 @@ function setupScrollReveal() {
         observer.unobserve(entry.target);
       });
     },
-    { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
+    { threshold: 0.05, rootMargin: '0px 0px -10px 0px' }
   );
 
   elements.forEach((el) => observer.observe(el));
@@ -472,11 +472,19 @@ function setupScrollProgress() {
   update();
 }
 
-// Alternar tema claro/oscuro con persistencia
+// Alternar tema claro/oscuro con persistencia y color de barra móvil
 function setupTheme() {
+  const themeColorMeta = document.getElementById('themeColorMeta');
+  const applyMetaColor = (theme) => {
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute('content', theme === 'light' ? '#f4f6fb' : '#06070b');
+    }
+  };
+
   const saved = localStorage.getItem('portfolio_theme');
   if (saved === 'light') {
     document.documentElement.setAttribute('data-theme', 'light');
+    applyMetaColor('light');
   }
 
   themeToggle.addEventListener('click', () => {
@@ -484,14 +492,16 @@ function setupTheme() {
     if (isLight) {
       document.documentElement.removeAttribute('data-theme');
       localStorage.setItem('portfolio_theme', 'dark');
+      applyMetaColor('dark');
     } else {
       document.documentElement.setAttribute('data-theme', 'light');
       localStorage.setItem('portfolio_theme', 'light');
+      applyMetaColor('light');
     }
   });
 }
 
-// Fondo interactivo de partículas conectadas en Canvas
+// Fondo interactivo de partículas conectadas en Canvas (optimizado para móvil)
 function setupBackgroundCanvas() {
   const canvas = document.getElementById('bgCanvas');
   if (!canvas || prefersReducedMotion) return;
@@ -500,19 +510,16 @@ function setupBackgroundCanvas() {
 
   let width = 0;
   let height = 0;
+  let lastWidth = 0;
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
   let particles = [];
+  let rafId = 0;
   const pointer = { x: -9999, y: -9999 };
 
-  function resize() {
-    width = window.innerWidth;
-    height = window.innerHeight;
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    const count = Math.min(Math.floor((width * height) / 26000), 58);
+  function buildParticles() {
+    const isMobile = width < 768;
+    const maxCount = isMobile ? 22 : 58;
+    const count = Math.min(Math.floor((width * height) / 26000), maxCount);
     particles = Array.from({ length: count }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
@@ -522,19 +529,50 @@ function setupBackgroundCanvas() {
     }));
   }
 
+  function resize() {
+    const newWidth = window.innerWidth;
+    const newHeight = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = newWidth;
+    height = newHeight;
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // En Android/iPhone la barra de direcciones cambia solo el alto al hacer scroll;
+    // evitamos reiniciar las partículas si el ancho no cambió.
+    if (Math.abs(newWidth - lastWidth) > 20 || particles.length === 0) {
+      lastWidth = newWidth;
+      buildParticles();
+    } else {
+      particles.forEach((p) => {
+        if (p.x > width) p.x = width * Math.random();
+        if (p.y > height) p.y = height * Math.random();
+      });
+    }
+  }
+
   window.addEventListener('resize', resize);
-  window.addEventListener('pointermove', (e) => {
-    pointer.x = e.clientX;
-    pointer.y = e.clientY;
-  }, { passive: true });
+  if (supportsHover) {
+    window.addEventListener('pointermove', (e) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+    }, { passive: true });
+  }
 
   resize();
 
   function frame() {
+    if (document.hidden) {
+      rafId = 0;
+      return;
+    }
+
     ctx.clearRect(0, 0, width, height);
     const isLight = document.documentElement.getAttribute('data-theme') === 'light';
     const dotColor = isLight ? 'rgba(15, 23, 42, 0.22)' : 'rgba(148, 163, 184, 0.28)';
     const lineBase = isLight ? '37, 99, 235' : '94, 234, 212';
+    const maxDist = width < 768 ? 105 : 130;
 
     for (let i = 0; i < particles.length; i += 1) {
       const p = particles[i];
@@ -555,8 +593,8 @@ function setupBackgroundCanvas() {
         const dx = p.x - q.x;
         const dy = p.y - q.y;
         const dist = Math.hypot(dx, dy);
-        if (dist < 130) {
-          const alpha = (1 - dist / 130) * 0.14;
+        if (dist < maxDist) {
+          const alpha = (1 - dist / maxDist) * 0.14;
           ctx.strokeStyle = `rgba(${lineBase}, ${alpha.toFixed(3)})`;
           ctx.lineWidth = 1;
           ctx.beginPath();
@@ -566,25 +604,33 @@ function setupBackgroundCanvas() {
         }
       }
 
-      // Atracción sutil cerca del cursor
-      const mdx = p.x - pointer.x;
-      const mdy = p.y - pointer.y;
-      const mdist = Math.hypot(mdx, mdy);
-      if (mdist < 160) {
-        const alpha = (1 - mdist / 160) * 0.24;
-        ctx.strokeStyle = `rgba(${lineBase}, ${alpha.toFixed(3)})`;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
-        ctx.lineTo(pointer.x, pointer.y);
-        ctx.stroke();
+      // Atracción sutil cerca del cursor (solo dispositivos con puntero fino)
+      if (supportsHover) {
+        const mdx = p.x - pointer.x;
+        const mdy = p.y - pointer.y;
+        const mdist = Math.hypot(mdx, mdy);
+        if (mdist < 160) {
+          const alpha = (1 - mdist / 160) * 0.24;
+          ctx.strokeStyle = `rgba(${lineBase}, ${alpha.toFixed(3)})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(pointer.x, pointer.y);
+          ctx.stroke();
+        }
       }
     }
 
-    requestAnimationFrame(frame);
+    rafId = requestAnimationFrame(frame);
   }
 
-  requestAnimationFrame(frame);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !rafId) {
+      rafId = requestAnimationFrame(frame);
+    }
+  });
+
+  rafId = requestAnimationFrame(frame);
 }
 
 // Inicialización
