@@ -220,7 +220,7 @@ const PROJECTS = [
     categoryLabel: 'Plataforma & Bingo',
     description: 'Portal de entretenimiento y bingo en línea diseñado con acceso directo, interfaz limpia y navegación rápida.',
     tags: ['Entretenimiento', 'Bingo Online', 'Web App'],
-    url: 'https://casabingos.bonline/',
+    url: 'https://casabingosb.online/',
     accent: '#c084fc',
     accent2: '#38bdf8',
     icon: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
