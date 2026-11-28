@@ -1149,6 +1149,8 @@ body.cursor-hover .cursor-ring {
     white-space: nowrap;
   }
 
+
+   
   .nav-links {
     display: none;
   }
@@ -1245,7 +1247,7 @@ body.cursor-hover .cursor-ring {
     flex-shrink: 0;
     scroll-snap-align: start;
     min-height: 42px;
-    padding: 8px 14px;
+    padding: 8px 2px;
     font-size: 0.84rem;
   }
 
