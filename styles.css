@@ -223,6 +223,7 @@ body.cursor-hover .cursor-ring {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  max-width: 100%;
   padding: 10px 16px 10px 20px;
   border-radius: var(--radius-pill);
   background: var(--surface);
@@ -236,15 +237,23 @@ body.cursor-hover .cursor-ring {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
   font-family: var(--font-display);
   font-weight: 800;
   letter-spacing: 0.04em;
   font-size: 1rem;
 }
 
+.brand__text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .brand__mark {
   display: grid;
   place-items: center;
+  flex-shrink: 0;
   width: 34px;
   height: 34px;
   border-radius: 50%;
@@ -284,6 +293,7 @@ body.cursor-hover .cursor-ring {
 .navbar__actions {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
   gap: 10px;
 }
 
@@ -526,21 +536,21 @@ body.cursor-hover .cursor-ring {
 .orbit-card__ring {
   position: absolute;
   border-radius: 50%;
-  border: 1px dashed rgba(94, 234, 212, 0.28);
+  border: 1px dashed rgba(94, 234, 212, 0.2);
   pointer-events: none;
 }
 
 .orbit-card__ring--outer {
-  width: 86%;
-  height: 86%;
+  width: 92%;
+  height: 92%;
   animation: spinSlow 28s linear infinite;
 }
 
 .orbit-card__ring--inner {
-  width: 64%;
-  height: 64%;
+  width: 78%;
+  height: 78%;
   border-style: solid;
-  border-color: rgba(167, 139, 250, 0.25);
+  border-color: rgba(167, 139, 250, 0.18);
   animation: spinSlow 18s linear infinite reverse;
 }
 
@@ -562,13 +572,15 @@ body.cursor-hover .cursor-ring {
 }
 
 .orbit-card__badge {
+  position: relative;
+  z-index: 3;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   padding: 6px 12px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-hover);
-  background: var(--surface);
+  background: var(--bg-elevated);
   color: var(--accent-1);
 }
 
@@ -1101,15 +1113,18 @@ body.cursor-hover .cursor-ring {
   }
 
   .navbar__inner {
-    padding: 8px 10px 8px 14px;
-    gap: 10px;
+    padding: 7px 9px 7px 11px;
+    gap: 8px;
     backdrop-filter: blur(12px) saturate(140%);
     -webkit-backdrop-filter: blur(12px) saturate(140%);
   }
 
   .brand {
     gap: 8px;
-    font-size: 0.9rem;
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: clamp(0.76rem, 3.6vw, 0.94rem);
+    letter-spacing: 0.02em;
   }
 
   .brand__mark {
@@ -1117,15 +1132,21 @@ body.cursor-hover .cursor-ring {
     height: 30px;
   }
 
+  .navbar__actions {
+    gap: 6px;
+  }
+
   .theme-toggle {
-    width: 42px;
-    height: 42px;
+    width: 38px;
+    height: 38px;
   }
 
   .nav-cta {
-    min-height: 42px;
-    padding: 8px 14px;
-    font-size: 0.84rem;
+    min-height: 38px;
+    padding: 7px 12px;
+    gap: 5px;
+    font-size: 0.8rem;
+    white-space: nowrap;
   }
 
   .nav-links {
@@ -1133,7 +1154,7 @@ body.cursor-hover .cursor-ring {
   }
 
   .hero {
-    padding: 20px 0 18px;
+    padding: 16px 0 18px;
   }
 
   .hero__grid {
@@ -1141,14 +1162,20 @@ body.cursor-hover .cursor-ring {
     padding-block: 10px 26px;
   }
 
+  .hero__content,
+  .hero__showcase {
+    min-width: 0;
+  }
+
   .hero__pill {
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     padding: 6px 12px;
     margin-bottom: 16px;
+    max-width: 100%;
   }
 
   .hero__title {
-    font-size: clamp(2rem, 8.8vw, 2.75rem);
+    font-size: clamp(1.95rem, 8.2vw, 2.65rem);
     margin-bottom: 14px;
   }
 
@@ -1176,18 +1203,18 @@ body.cursor-hover .cursor-ring {
   .orbit-card {
     max-width: 100%;
     aspect-ratio: auto;
-    padding: 26px 20px;
+    padding: 28px 20px;
     border-radius: 24px;
   }
 
   .orbit-card__ring--outer {
-    width: 240px;
-    height: 240px;
+    width: 280px;
+    height: 280px;
   }
 
   .orbit-card__ring--inner {
-    width: 180px;
-    height: 180px;
+    width: 224px;
+    height: 224px;
   }
 
   .projects {
@@ -1293,13 +1320,24 @@ body.cursor-hover .cursor-ring {
 }
 
 @media (max-width: 390px) {
+  .brand__mark {
+    width: 28px;
+    height: 28px;
+  }
+
   .brand__text {
-    font-size: 0.8rem;
+    font-size: clamp(0.72rem, 3.4vw, 0.82rem);
+  }
+
+  .theme-toggle {
+    width: 36px;
+    height: 36px;
   }
 
   .nav-cta {
-    padding: 8px 12px;
-    font-size: 0.8rem;
+    min-height: 36px;
+    padding: 7px 11px;
+    font-size: 0.78rem;
   }
 
   .card-index,
